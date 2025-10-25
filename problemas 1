@@ -1,0 +1,75 @@
+from random import randrange
+
+# Genera una letra minúscula aleatoria usando chr()
+def generar_letra():
+    return chr(randrange(ord('a'), ord('z') + 1))
+
+# Genera una palabra de 4 letras aleatorias
+def generar_palabra():
+    return ''.join(generar_letra() for _ in range(4))
+
+# Crea una matriz cuadrada n x n de palabras
+def generar_matriz(n):
+    return [[generar_palabra() for _ in range(n)] for _ in range(n)]
+
+# Verifica si una palabra contiene al menos una vocal
+def tiene_vocal(palabra):
+    for letra in palabra:
+        if letra in 'aeiou':
+            return True
+    return False
+
+# Divide y Vencerás: cuenta cuántas palabras con vocal hay en una submatriz
+def contar_palabras_con_vocal(matriz, fila_ini, col_ini, filas, cols):
+    # Caso base: submatriz 1x1
+    if filas == 1 and cols == 1:
+        return 1 if tiene_vocal(matriz[fila_ini][col_ini]) else 0
+
+    # Si solo hay una fila
+    if filas == 1:
+        total = 0
+        for j in range(col_ini, col_ini + cols):
+            if tiene_vocal(matriz[fila_ini][j]):
+                total += 1
+        return total
+
+    # Si solo hay una columna
+    if cols == 1:
+        total = 0
+        for i in range(fila_ini, fila_ini + filas):
+            if tiene_vocal(matriz[i][col_ini]):
+                total += 1
+        return total
+
+    # Dividir en 4 submatrices
+    mitad_filas = filas // 2
+    mitad_cols = cols // 2
+
+    sup_izq = contar_palabras_con_vocal(matriz, fila_ini, col_ini, mitad_filas, mitad_cols)
+    sup_der = contar_palabras_con_vocal(matriz, fila_ini, col_ini + mitad_cols, mitad_filas, cols - mitad_cols)
+    inf_izq = contar_palabras_con_vocal(matriz, fila_ini + mitad_filas, col_ini, filas - mitad_filas, mitad_cols)
+    inf_der = contar_palabras_con_vocal(matriz, fila_ini + mitad_filas, col_ini + mitad_cols, filas - mitad_filas, cols - mitad_cols)
+
+    return sup_izq + sup_der + inf_izq + inf_der
+
+# Programa principal
+def main():
+    print("=== MATRIZ ALEATORIA DE PALABRAS ===")
+    n = int(input("Ingrese el tamaño de la matriz (n x n): "))
+
+    if n <= 0:
+        print("El tamaño debe ser mayor que 0.")
+        return
+
+    matriz = generar_matriz(n)
+
+    print(f"\nMatriz {n} x {n} (palabras de 4 letras):\n")
+    for fila in matriz:
+        print("  ".join(fila))
+
+    total = contar_palabras_con_vocal(matriz, 0, 0, n, n)
+
+    print(f"\nCantidad de palabras que contienen al menos una vocal: {total}\n")
+
+if __name__ == "__main__":
+    main()
